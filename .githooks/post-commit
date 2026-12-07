@@ -1,0 +1,14 @@
+#!/bin/sh
+# Roda depois de cada commit.
+# 1) compacta o .git (evita crescimento infinito de objetos soltos)
+# 2) remove logs e temporarios que sobraram na arvore de trabalho
+#
+# Ativar neste clone: git config core.hooksPath .githooks
+
+git gc --auto --quiet >/dev/null 2>&1 || true
+
+if command -v powershell >/dev/null 2>&1; then
+    powershell -NoProfile -ExecutionPolicy Bypass -File scripts/limpar.ps1 -Leve -Silencioso >/dev/null 2>&1 || true
+fi
+
+exit 0

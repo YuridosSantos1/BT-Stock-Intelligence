@@ -1,0 +1,32 @@
+#!/bin/sh
+# Barra commit de arquivo enorme ou lixo obvio, antes de sujar o repo.
+# Para ignorar em um caso justificado: git commit --no-verify
+
+limite_kb=10240
+
+staged=$(git diff --cached --name-only --diff-filter=ACM)
+[ -z "$staged" ] && exit 0
+
+bloqueio=0
+for f in $staged; do
+    case "$f" in
+        *.zip|*.7z|*.rar|*.iso|*.exe|*.msi|*.dll|*.pdb|*.log|*.tmp|*.bak|node_modules/*|.next/*|*.sqlite|*.sqlite3)
+            echo "commit bloqueado: arquivo que nao deve ser versionado -> $f" >&2
+            bloqueio=1
+            ;;
+    esac
+    [ -f "$f" ] || continue
+    tam=$(wc -c < "$f" | tr -d ' ')
+    if [ "$tam" -gt $((limite_kb * 1024)) ]; then
+        echo "commit bloqueado: $f tem $((tam / 1024 / 1024)) MB (limite 10 MB)" >&2
+        bloqueio=1
+    fi
+done
+
+if [ "$bloqueio" -eq 1 ]; then
+    echo "" >&2
+    echo "Use .gitignore para o caso, ou git commit --no-verify se for intencional." >&2
+    exit 1
+fi
+
+exit 0

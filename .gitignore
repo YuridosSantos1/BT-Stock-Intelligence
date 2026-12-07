@@ -43,3 +43,47 @@ next-env.d.ts
 
 # Dados locais do armazenamento em JSON
 /data
+
+# --- higiene de disco: nada gerado fica versionado ---
+
+# logs e temporarios
+*.log
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+
+# caches de ferramentas
+.eslintcache
+.stylelintcache
+.cache/
+.npm/
+.turbo/
+.swc/
+
+# arquivos gerados para o usuario (planilhas, PDFs, relatorios)
+/exports/
+/relatorios/
+/tmp/
+
+# sistema operacional
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# editores
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+
+# dumps e artefatos grandes
+*.sqlite
+*.sqlite3
+*.db-journal
+*.zip
+*.7z

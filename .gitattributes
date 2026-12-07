@@ -1,0 +1,9 @@
+* text=auto
+
+# hooks do git precisam de LF, senao o sh do Windows quebra
+.githooks/* text eol=lf
+*.sh text eol=lf
+
+# scripts do PowerShell rodam melhor com CRLF
+*.ps1 text eol=crlf
+*.psm1 text eol=crlf
