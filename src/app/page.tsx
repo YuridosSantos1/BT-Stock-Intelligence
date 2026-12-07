@@ -1,69 +1,51 @@
-import Image from "next/image";
+import { activeCompanyId } from "@/lib/server/session";
+import { loadDatabase } from "@/lib/server/store";
+import { buildSnapshot, DAY_MS } from "@/lib/server/analytics";
+import { brl, num } from "@/lib/format";
+import { Card } from "@/components/flash";
 
-export default function Home() {
+
+
+export default async function DashboardPage() {
+  const db = await loadDatabase(await activeCompanyId());
+  const snap = buildSnapshot(db);
+  const countKind = (kind: string) => snap.alerts.filter((a) => a.kind === kind).length;
+  const lastMonth = snap.now.getTime() - 30 * DAY_MS;
+  const recentMovements = db.movements.filter((m) => new Date(m.createdAt).getTime() >= lastMonth).length;
+  const classA = [...snap.abcClasses.values()].filter((c) => c === "A").length;
+  const indicators = [
+    { label: "Produtos cadastrados", value: num(db.products.length) },
+    { label: "Valor do estoque", value: brl(snap.stockValue) },
+    { label: "Itens em falta", value: num(countKind("falta")) },
+    { label: "Abaixo do mínimo", value: num(countKind("abaixo_do_minimo")) },
+    { label: "Pedir reposição", value: num(countKind("reposicao")) },
+    { label: "Excesso de estoque", value: num(countKind("excesso")) },
+    { label: "Baixo giro", value: num(countKind("baixo_giro")) },
+    { label: "Itens classe A (Curva ABC)", value: num(classA) },
+    { label: "Movimentações (30 dias)", value: num(recentMovements) },
+    { label: "Pedidos em aberto", value: num(db.orders.filter((o) => o.status !== "recebido").length) },
+  ];
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <>
+      <h1 className="mb-6 text-2xl font-bold">Dashboard</h1>
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
+        {indicators.map((i) => (
+          <div key={i.label} className="rounded-lg border border-slate-200 bg-white p-4">
+            <p className="text-xs text-slate-500">{i.label}</p>
+            <p className="mt-1 text-xl font-semibold">{i.value}</p>
+          </div>
+        ))}
+      </div>
+      <div className="mt-8">
+        <Card title="Próximos passos">
+          <ul className="list-disc pl-5 text-sm">
+            <li>Cadastre produtos, categorias, marcas, fornecedores e depósitos.</li>
+            <li>Registre entradas e saídas para o estoque aparecer aqui.</li>
+            <li>Confira os alertas e gere pedidos a partir da reposição.</li>
+          </ul>
+        </Card>
+      </div>
+    </>
   );
 }

@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BT Stock Intelligence
 
-## Getting Started
+Sistema web de gestão de estoque, compras e logística para pequenas e médias empresas. Pensado para mais de 10 mil produtos, com várias empresas, filiais e depósitos.
 
-First, run the development server:
+> **Status:** módulos de estoque, compras, inventário, fornecedores, relatórios, exportação (CSV, .xlsx, PDF), permissões e múltiplas empresas implementados e testados. Assistente com Gemini ligado (chave no cofre do OpenBot). Ligação com Supabase e login real pendentes (faltam chaves do projeto).
 
-```bash
+## Stack
+
+- Next.js (App Router) + TypeScript
+- Tailwind CSS
+- PostgreSQL via Supabase
+- Vitest para testes
+
+## Como rodar
+
+Pré-requisitos: Node.js 24 e npm.
+
+```powershell
+npm install
+Copy-Item .env.example .env.local   # depois preencha os valores
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Acesse http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Comando | O que faz |
+| --- | --- |
+| `npm run dev` | Servidor de desenvolvimento |
+| `npm run build` | Build de produção |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | Checagem de tipos sem gerar arquivos |
+| `npm test` | Testes unitários (Vitest) |
 
-## Learn More
+## Banco de dados
 
-To learn more about Next.js, take a look at the following resources:
+O esquema inicial fica em `db/migrations/0001_init.sql`. Aplique no projeto Supabase pelo SQL Editor, ou pela CLI do Supabase quando as migrations forem organizadas.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Todas as tabelas de negócio têm `company_id`, para separar os dados de cada empresa. Antes de expor qualquer tabela ao frontend, crie as políticas de RLS por `company_id`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Regras de negócio já implementadas
 
-## Deploy on Vercel
+- **Curva ABC** (`src/lib/stock/abc.ts`): classe A até 80% do valor acumulado, B até 95%, C no restante. Itens sem valor ficam em C.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Segurança
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Nenhum segredo no código. Use `.env.local`, que já está no `.gitignore`.
+- `SUPABASE_SERVICE_ROLE_KEY` e `OPENAI_API_KEY` ficam só no servidor.
+- Dados pessoais de fornecedores e usuários são tratados conforme a LGPD.
